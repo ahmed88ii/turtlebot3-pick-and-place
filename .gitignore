@@ -1,0 +1,28 @@
+# ROS 2 / colcon artifacts
+build/
+install/
+log/
+.colcon/
+
+# Python caches and packaging
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+.venv/
+venv/
+
+# Editor and local files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.save
+*.save.*
+*.backup*
+.DS_Store
+.env
