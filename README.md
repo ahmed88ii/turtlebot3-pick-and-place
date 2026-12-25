@@ -10,7 +10,7 @@ The project focuses on integrating motion planning, collision modelling, arm and
 
 ## Simulation video
 
-[![TurtleBot3 arm transferring a red cube between tables in Gazebo](docs/media/pick-and-place-poster.jpg)](https://raw.githubusercontent.com/ahmed88ii/turtlebot3-pick-and-place/main/docs/media/pick-and-place-demo.mp4)
+https://github.com/user-attachments/assets/cce16cb9-b804-4bc0-a987-925b54730484
 
 [Download the full pick-and-place demo (MP4)](https://raw.githubusercontent.com/ahmed88ii/turtlebot3-pick-and-place/main/docs/media/pick-and-place-demo.mp4)
 
