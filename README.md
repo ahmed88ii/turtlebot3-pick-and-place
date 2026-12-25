@@ -8,6 +8,12 @@ A ROS 2 Python controller for a simulated TurtleBot3 Waffle Pi equipped with an 
 
 The project focuses on integrating motion planning, collision modelling, arm and gripper control, and simulated object attachment. The software environment documented in the case study is ROS 2 Humble, MoveIt 2, Gazebo Classic 11.10 and ros2_control.
 
+## Simulation video
+
+[![TurtleBot3 arm transferring a red cube between tables in Gazebo](docs/media/pick-and-place-poster.jpg)](https://raw.githubusercontent.com/ahmed88ii/turtlebot3-pick-and-place/main/docs/media/pick-and-place-demo.mp4)
+
+[Download the full pick-and-place demo (MP4)](https://raw.githubusercontent.com/ahmed88ii/turtlebot3-pick-and-place/main/docs/media/pick-and-place-demo.mp4)
+
 ## Repository contents
 
 - `pick_and_place/`: the original ROS 2 package, including its Python nodes, package manifest, setuptools configuration, resource marker and existing lint tests.
