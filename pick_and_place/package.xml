@@ -2,10 +2,10 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>pick_and_place</name>
-  <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="ahmed@todo.todo">ahmed</maintainer>
-  <license>TODO: License declaration</license>
+  <version>0.1.0</version>
+  <description>Three-table TurtleBot3 pick-and-place simulation using MoveIt 2 and Gazebo.</description>
+  <maintainer email="222726145+ahmed88ii@users.noreply.github.com">Ahmed Abdelkader</maintainer>
+  <license>All rights reserved</license>
 
   <depend>rclpy</depend>
   <depend>control_msgs</depend>
@@ -15,6 +15,16 @@
   <depend>moveit_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>trajectory_msgs</depend>
+  <depend>shape_msgs</depend>
+  <depend>linkattacher_msgs</depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>gazebo_ros2_control</exec_depend>
+  <exec_depend>ros2_linkattacher</exec_depend>
+  <exec_depend>turtlebot3_manipulation_bringup</exec_depend>
+  <exec_depend>turtlebot3_manipulation_moveit_config</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

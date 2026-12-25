@@ -16,12 +16,11 @@ https://github.com/user-attachments/assets/cce16cb9-b804-4bc0-a987-925b54730484
 
 ## Repository contents
 
-- `pick_and_place/`: the original ROS 2 package, including its Python nodes, package manifest, setuptools configuration, resource marker and existing lint tests.
-- `pick_and_place/pick_and_place/pick_and_place_node.py`: the simulation controller selected by the `pick_and_place` executable.
-- `pick_and_place/pick_and_place/pick_and_place_node_lab.py`: a separate lab-oriented variant with coordinates to be measured and adapted. Its presence does not establish a successful hardware experiment, and it is not selected by the installed executable.
-- [`docs/turtlebot3-manipulation-report.pdf`](docs/turtlebot3-manipulation-report.pdf): the original August 2026 project report, preserved without modification.
-
-The Python source and package configuration are preserved from the original package. Build products, caches and editor backup files are excluded.
+- `pick_and_place/launch/simulation.launch.py` starts the custom Gazebo world and MoveIt.
+- `pick_and_place/worlds/three_tables.world` is the world from the original simulation workspace.
+- The Python package separates ROS setup, simulation interfaces, planning-scene updates, motion commands and the table sequence. The installed executable is still `pick_and_place`.
+- `pick_and_place_node_lab.py` is a separate lab variant with coordinates that need on-site measurement.
+- [Project report](docs/turtlebot3-manipulation-report.pdf).
 
 ## Task and motion planning
 
@@ -35,76 +34,43 @@ Each pick opens the gripper, approaches the object, closes the fingers gradually
 
 The top-level sequence performs three picks and three placements, returning the box to the middle table and requesting a final high-centre pose. The node publishes zero velocity on `/cmd_vel` every 0.10 s to keep the mobile base stationary. ROS action and service calls are asynchronous, but the controller waits for their results to coordinate the sequence.
 
-## Dependencies and required simulation assets
+## Build and run
 
-Use the ROS 2 Humble environment associated with this project (normally Ubuntu 22.04 and Python 3.10), with:
+Use Ubuntu 22.04 with ROS 2 Humble, Gazebo Classic, and a working ROS apt repository. The dependency manifest imports the same ROBOTIS and IFRA source revisions recorded in the original workspace. The small OMPL patch applies that workspace's planning-group names to the ROBOTIS configuration.
 
-- MoveIt 2 and its OMPL planning pipeline;
-- Gazebo Classic and ROS integration, including `gazebo_ros` and `gazebo_ros2_control`;
-- ros2_control and compatible arm/gripper controllers;
-- `turtlebot3_manipulation_description`, `turtlebot3_manipulation_bringup` and `turtlebot3_manipulation_moveit_config`;
-- IFRA ROS 2 LinkAttacher (`ros2_linkattacher` and `linkattacher_msgs`);
-- the ROS interfaces imported by the node: `rclpy`, `control_msgs`, `gazebo_msgs`, `geometry_msgs`, `moveit_msgs`, `shape_msgs` and `tf2_ros`;
-- setuptools, colcon and rosdep for building the Python package.
+```bash
+sudo apt install git python3-colcon-common-extensions python3-rosdep python3-vcstool
+source /opt/ros/humble/setup.bash
+mkdir -p ~/turtlebot3_pick_ws/src
+cd ~/turtlebot3_pick_ws
+git clone https://github.com/ahmed88ii/turtlebot3-pick-and-place.git src/turtlebot3-pick-and-place
+vcs import src < src/turtlebot3-pick-and-place/simulation.repos
+git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
+rosdep update
+rosdep install --from-paths src --ignore-src --rosdistro humble -r -y
+colcon build --symlink-install --packages-up-to pick_and_place
+```
 
-**This repository contains the custom application package, not a complete simulation workspace.** The following required assets are not bundled:
+Run `sudo rosdep init` once first if rosdep has not been initialized on this machine.
 
-| Asset | Requirement |
-| --- | --- |
-| Custom Gazebo world | Three tables and the cube at the coordinates defined in `WORLD_TABLES` and `BOX_WORLD_TARGETS`; the local companion workspace uses `turtlebot3_world.model`. |
-| Robot description and meshes | TurtleBot3 Waffle Pi with OpenMANIPULATOR-X, arm joints `joint1`–`joint4`, and compatible collision geometry. |
-| MoveIt configuration | `arm` planning group, SRDF, kinematics, joint limits, OMPL settings and controller mappings. |
-| Simulation bringup | Launch files, robot spawning and ros2_control controller configuration. |
-| Gazebo plugins and models | State service plugin, IFRA LinkAttacher plugin and models referenced by the custom world, including `turtlebot3_world`, ground plane and sun. |
-
-These companion assets exist separately in the development workspace and must be supplied to reproduce the task. A standard empty world or stock TurtleBot3 installation alone is insufficient. The repository does not pin their revisions.
-
-The expected Gazebo identifiers are robot model `turtlebot3_manipulation_system`, gripper link `link5`, box model `pick_box`, and box link `link`. The TF tree must provide `base_footprint` and `end_effector_link`. Coordinates and model names are hard-coded in the original node rather than exposed as ROS parameters.
-
-The original package manifest does not declare `shape_msgs` or `linkattacher_msgs`, although the simulation node imports them. Ensure both are available; `rosdep` alone cannot resolve this omission.
-
-## Setup
-
-Start with ROS 2 Humble and the compatible companion simulation packages and assets described above. In a separate workspace:
+Terminal 1 starts the robot, three tables, cube, and MoveIt:
 
 ```bash
 source /opt/ros/humble/setup.bash
-mkdir -p ~/turtlebot3_pick_ws/src
-cd ~/turtlebot3_pick_ws/src
-git clone https://github.com/ahmed88ii/turtlebot3-pick-and-place.git
-cd ~/turtlebot3_pick_ws
-rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install --packages-select pick_and_place
-source install/setup.bash
+source ~/turtlebot3_pick_ws/install/setup.bash
+ros2 launch pick_and_place simulation.launch.py
 ```
 
-Source the companion workspace containing the manipulation packages and LinkAttacher before building or launching this package. If everything is in one workspace, build the companion packages as well. Check that `shape_msgs` and `linkattacher_msgs` can be imported in the sourced environment.
-
-## Execution
-
-The following launch names are taken from the local companion workspace. They require those external packages and the custom world; no launch files are provided by `pick_and_place` itself. In each terminal, source ROS 2, the companion workspace and the workspace containing this package.
-
-Terminal 1 — simulation and controllers:
+Pass `gui:=false` for a headless Gazebo server. In terminal 2, source the same workspace and run:
 
 ```bash
-export TURTLEBOT3_MODEL=waffle_pi
-ros2 launch turtlebot3_manipulation_bringup gazebo.launch.py
-```
-
-Terminal 2 — MoveIt planning and execution:
-
-```bash
-ros2 launch turtlebot3_manipulation_moveit_config move_group.launch.py use_sim:=true
-```
-
-Confirm the arm and gripper controllers are active and the required interfaces are available:
-
-```bash
+source /opt/ros/humble/setup.bash
+source ~/turtlebot3_pick_ws/install/setup.bash
 ros2 control list_controllers
-ros2 action list -t
-ros2 service list -t
-ros2 run tf2_ros tf2_echo base_footprint end_effector_link
+ros2 run pick_and_place pick_and_place
 ```
+
+Once the arm and gripper controllers are active, the node waits for the remaining MoveIt and Gazebo interfaces before starting. Restart the simulation before each new run to reset the cube and arm.
 
 | Interface | Purpose |
 | --- | --- |
@@ -115,14 +81,6 @@ ros2 run tf2_ros tf2_echo base_footprint end_effector_link
 | `/compute_cartesian_path` | Near-table Cartesian paths |
 | `/ATTACHLINK`, `/DETACHLINK` | Simulated grasp and release |
 | `/gazebo/get_entity_state` | Robot world pose; fallback is used if unavailable |
-
-Terminal 3 — execute the sequence:
-
-```bash
-ros2 run pick_and_place pick_and_place
-```
-
-Restore the cube to its initial middle-table position before another run. The controller uses configured target positions rather than sensing the box's actual position. Required action and service servers must be running; the node waits for them at startup.
 
 ## Reported results and limits
 
@@ -136,4 +94,4 @@ The supplied lint tests are retained from the original package. They do not vali
 
 The project report retains its academic acknowledgements and references. TurtleBot3 and OpenMANIPULATOR-X are ROBOTIS platforms; simulated attachment uses IFRA ROS 2 LinkAttacher. Existing test files retain Open Source Robotics Foundation copyright and Apache-2.0 notices.
 
-The original package metadata contains an unfinished license declaration. No project-wide license has been assigned in this publication; the existing third-party notices remain applicable to their respective files.
+The application is published with all rights reserved. The Gazebo world is adapted from ROBOTIS's Apache-2.0 world and retains that license. See [third-party notices](THIRD_PARTY_NOTICES.md).

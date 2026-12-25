@@ -1,0 +1,31 @@
+diff --git a/turtlebot3_manipulation_moveit_config/config/ompl_planning.yaml b/turtlebot3_manipulation_moveit_config/config/ompl_planning.yaml
+index 491e829..bd1a860 100644
+--- a/turtlebot3_manipulation_moveit_config/config/ompl_planning.yaml
++++ b/turtlebot3_manipulation_moveit_config/config/ompl_planning.yaml
+@@ -123,7 +123,7 @@ planner_configs:
+   TrajOptDefault:
+     type: geometric::TrajOpt
+ 
+-panda_arm:
++arm:
+   planner_configs:
+     - SBLkConfigDefault
+     - ESTkConfigDefault
+@@ -149,7 +149,7 @@ panda_arm:
+     - SPARSkConfigDefault
+     - SPARStwokConfigDefault
+     - TrajOptDefault
+-panda_arm_hand:
++arm_gripper:
+   planner_configs:
+     - SBLkConfigDefault
+     - ESTkConfigDefault
+@@ -175,7 +175,7 @@ panda_arm_hand:
+     - SPARSkConfigDefault
+     - SPARStwokConfigDefault
+     - TrajOptDefault
+-hand:
++gripper:
+   planner_configs:
+     - SBLkConfigDefault
+     - ESTkConfigDefault

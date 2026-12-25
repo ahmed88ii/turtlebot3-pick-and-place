@@ -1,0 +1,59 @@
+name: Gazebo simulation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'pick_and_place/**'
+      - 'simulation.repos'
+      - 'config/robotis-ompl.patch'
+      - '.github/workflows/simulation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    container: ros:humble-ros-base
+    timeout-minutes: 25
+    env:
+      GAZEBO_MODEL_DATABASE_URI: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/turtlebot3-pick-and-place
+          persist-credentials: false
+      - name: Install dependencies
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          apt-get update
+          apt-get install -y --no-install-recommends git python3-vcstool
+          vcs import src < src/turtlebot3-pick-and-place/simulation.repos
+          git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
+          rosdep update --rosdistro humble
+          rosdep install --from-paths src --ignore-src --rosdistro humble -y
+      - name: Build simulation packages
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --packages-up-to pick_and_place --parallel-workers 2
+      - name: Launch Gazebo and check the cube transfer
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/local_setup.bash
+          ros2 launch pick_and_place simulation.launch.py gui:=false > simulation.log 2>&1 &
+          simulation_pid=$!
+          trap 'kill -INT "$simulation_pid" 2>/dev/null || true' EXIT
+          timeout 160 bash -c '
+            until ros2 control list_controllers 2>/dev/null | tee controllers.log |
+              awk "/^arm_controller[[:space:]].*[[:space:]]active/ {arm=1}
+                   /^gripper_controller[[:space:]].*[[:space:]]active/ {gripper=1}
+                   END {exit !(arm && gripper)}"; do
+              sleep 2
+            done
+          ' || { tail -100 simulation.log; exit 1; }
+          timeout 240 ros2 run pick_and_place pick_and_place 2>&1 | tee task.log
+          grep -F 'BOX RETURNED TO MIDDLE TABLE COMPLETE' task.log || { tail -100 simulation.log; exit 1; }

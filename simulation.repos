@@ -1,0 +1,9 @@
+repositories:
+  turtlebot3_manipulation:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/turtlebot3_manipulation.git
+    version: 7f987a63d92e793863b3f868d58f862e53d37cf7
+  IFRA_LinkAttacher:
+    type: git
+    url: https://github.com/IFRA-Cranfield/IFRA_LinkAttacher.git
+    version: b056289ba93ccb549db98926dcbb9679642d0c8d
