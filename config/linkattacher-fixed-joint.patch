@@ -1,5 +1,5 @@
 diff --git a/ros2_LinkAttacher/src/gazebo_link_attacher.cpp b/ros2_LinkAttacher/src/gazebo_link_attacher.cpp
-index 24b86b8..d6ec9e7 100644
+index 24b86b8..abae2c8 100644
 --- a/ros2_LinkAttacher/src/gazebo_link_attacher.cpp
 +++ b/ros2_LinkAttacher/src/gazebo_link_attacher.cpp
 @@ -28,6 +28,7 @@
@@ -20,15 +20,14 @@ index 24b86b8..d6ec9e7 100644
    // getJoint function:
    bool getJoint(std::string M1, std::string L1, std::string M2, std::string L2, JointSTRUCT &joint);
  
-@@ -108,6 +112,31 @@ void GazeboLinkAttacher::Load(gazebo::physics::WorldPtr _world, sdf::ElementPtr
+@@ -108,6 +112,34 @@ void GazeboLinkAttacher::Load(gazebo::physics::WorldPtr _world, sdf::ElementPtr
    // ROS2 NODE:
    impl_->ros_node_ = gazebo_ros::Node::Get(_sdf);
  
 +  if (_sdf->HasElement("stationary_model")) {
 +    const auto model_name = _sdf->Get<std::string>("stationary_model");
-+    const auto link_name = _sdf->Get<std::string>("stationary_link");
 +    impl_->base_anchor_update_ = gazebo::event::Events::ConnectWorldUpdateBegin(
-+      [this, model_name, link_name](const gazebo::common::UpdateInfo &) {
++      [this, model_name](const gazebo::common::UpdateInfo &) {
 +        if (impl_->base_anchor_ready_) {
 +          return;
 +        }
@@ -36,23 +35,27 @@ index 24b86b8..d6ec9e7 100644
 +        if (!model) {
 +          return;
 +        }
++        const auto link = model->GetLink("canonical");
++        if (!link) {
++          return;
++        }
 +        impl_->base_anchor_ready_ = true;
-+        const auto link = model->GetLink(link_name);
-+        auto anchor = link ? model->CreateJoint(
-+          "tabletop_base_anchor", "fixed", gazebo::physics::LinkPtr(), link) : nullptr;
++        auto anchor = model->CreateJoint(
++          "tabletop_base_anchor", "fixed", gazebo::physics::LinkPtr(), link);
 +        if (!anchor) {
 +          RCLCPP_ERROR(impl_->ros_node_->get_logger(), "Could not anchor %s", model_name.c_str());
 +          return;
 +        }
 +        anchor->Init();
-+        RCLCPP_INFO(impl_->ros_node_->get_logger(), "Anchored %s to the world", model_name.c_str());
++        RCLCPP_INFO(impl_->ros_node_->get_logger(), "Anchored %s to the world through %s",
++          model_name.c_str(), link->GetName().c_str());
 +      });
 +  }
 +
    // ROS2 SERVICE SERVERS:
    impl_->attach_link_service_ =
      impl_->ros_node_->create_service<linkattacher_msgs::srv::AttachLink>(
-@@ -175,19 +204,13 @@ void GazeboLinkAttacherPrivate::Attach(
+@@ -175,19 +207,13 @@ void GazeboLinkAttacherPrivate::Attach(
  
      // Create a fixed joint between the two links:
      JointName = _req->model1_name + "_" + _req->link1_name + "_" + _req->model2_name + "_" + _req->link2_name + "_joint";
