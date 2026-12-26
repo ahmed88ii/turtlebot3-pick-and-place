@@ -32,6 +32,7 @@ jobs:
           apt-get install -y --no-install-recommends git python3-vcstool
           vcs import src < src/turtlebot3-pick-and-place/simulation.repos
           git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
+          git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-stationary-base.patch
           git -C src/IFRA_LinkAttacher apply ../turtlebot3-pick-and-place/config/linkattacher-fixed-joint.patch
           # Install the pinned Humble workspace's dependencies together.
           apt-get -o Acquire::Retries=3 install -y \

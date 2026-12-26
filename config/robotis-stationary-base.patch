@@ -1,0 +1,23 @@
+diff --git a/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf.xacro b/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf.xacro
+index dcf7bdd..0bef68a 100644
+--- a/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf.xacro
++++ b/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf.xacro
+@@ -28,6 +28,18 @@
+   <xacro:turtlebot3_waffle_pi prefix="$(arg prefix)" />
+   <xacro:turtlebot3_waffle_pi_gazebo prefix="$(arg prefix)" />
+ 
++  <!-- The tabletop simulation uses the base as a stationary pedestal. -->
++  <xacro:if value="$(arg use_sim)">
++    <link name="world"/>
++    <joint name="stationary_base" type="fixed">
++      <parent link="world"/>
++      <child link="$(arg prefix)base_footprint"/>
++    </joint>
++    <gazebo reference="stationary_base">
++      <preserveFixedJoint>true</preserveFixedJoint>
++    </gazebo>
++  </xacro:if>
++
+   <!-- Used for fixing OpenManipulator-X on TurtleBot3 Waffle Pi -->
+   <joint name="$(arg prefix)base_fixed" type="fixed">
+     <parent link="$(arg prefix)base_link"/>
