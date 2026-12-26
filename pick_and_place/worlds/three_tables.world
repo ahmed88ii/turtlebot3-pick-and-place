@@ -50,7 +50,10 @@
       <update_rate>50.0</update_rate>
     </plugin>
 
-    <plugin name="gazebo_link_attacher" filename="libgazebo_link_attacher.so"/>
+    <plugin name="gazebo_link_attacher" filename="libgazebo_link_attacher.so">
+      <stationary_model>turtlebot3_manipulation_system</stationary_model>
+      <stationary_link>base_link</stationary_link>
+    </plugin>
 
     <model name="turtlebot3_world">
       <static>1</static>

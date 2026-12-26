@@ -46,7 +46,6 @@ cd ~/turtlebot3_pick_ws
 git clone https://github.com/ahmed88ii/turtlebot3-pick-and-place.git src/turtlebot3-pick-and-place
 vcs import src < src/turtlebot3-pick-and-place/simulation.repos
 git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
-git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-stationary-base.patch
 git -C src/IFRA_LinkAttacher apply ../turtlebot3-pick-and-place/config/linkattacher-fixed-joint.patch
 rosdep update
 rosdep install --from-paths src --ignore-src --rosdistro humble --skip-keys warehouse_ros_mongo -y
@@ -93,7 +92,7 @@ The video and the August 2026 report show the original simulation. The runnable 
 | --- | --- |
 | Grasp attachment | The LinkAttacher patch creates a native Gazebo fixed joint from the gripper link to the cube. It replaces the original locked revolute joint. |
 | Physics solver | The Gazebo Classic ODE world uses a successive over-relaxation factor of `1.0` instead of `1.4`, and constraint force mixing of `0.0001` instead of `0.00001`. |
-| Base | A fixed joint anchors the mobile base to the world during the tabletop simulation. The arm and gripper are still actuated in Gazebo. |
+| Base | The tabletop world asks the Gazebo plugin to anchor the base to the world at spawn. The arm and gripper are still actuated in Gazebo. |
 
 The packaged launch uses pinned ROBOTIS and IFRA source revisions. It applies the planning-group names from the original lab workspace, resolves the simulator assets, and starts Gazebo and MoveIt. The Python controller was split into modules to make the sequence and its ROS interfaces easier to follow.
 
