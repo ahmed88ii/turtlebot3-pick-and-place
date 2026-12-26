@@ -47,11 +47,12 @@ git clone https://github.com/ahmed88ii/turtlebot3-pick-and-place.git src/turtleb
 vcs import src < src/turtlebot3-pick-and-place/simulation.repos
 git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
 rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro humble -r -y
+rosdep install --from-paths src --ignore-src --rosdistro humble --skip-keys warehouse_ros_mongo -y
 colcon build --symlink-install --packages-up-to pick_and_place
 ```
 
 Run `sudo rosdep init` once first if rosdep has not been initialized on this machine.
+The simulation runs without MoveIt's optional MongoDB warehouse. Its Humble apt package is unavailable.
 
 Terminal 1 starts the robot, three tables, cube, and MoveIt:
 

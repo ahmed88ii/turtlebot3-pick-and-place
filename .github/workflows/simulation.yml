@@ -33,7 +33,8 @@ jobs:
           vcs import src < src/turtlebot3-pick-and-place/simulation.repos
           git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
           rosdep update --rosdistro humble
-          rosdep install --from-paths src --ignore-src --rosdistro humble -y
+          # The upstream MoveIt package lists MongoDB for its optional warehouse launch.
+          rosdep install --from-paths src --ignore-src --rosdistro humble --skip-keys warehouse_ros_mongo -y
       - name: Build simulation packages
         shell: bash
         run: |
