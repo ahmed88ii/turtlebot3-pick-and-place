@@ -36,7 +36,7 @@ The top-level sequence performs three picks and three placements, returning the 
 
 ## Build and run
 
-Use Ubuntu 22.04 with ROS 2 Humble, Gazebo Classic, and a working ROS apt repository. The dependency manifest imports the same ROBOTIS and IFRA source revisions recorded in the original workspace. The small OMPL patch applies that workspace's planning-group names to the ROBOTIS configuration.
+Use Ubuntu 22.04 with ROS 2 Humble, Gazebo Classic, and a working ROS apt repository. The dependency manifest imports the ROBOTIS and IFRA source revisions recorded in the original workspace. The OMPL patch applies the original planning-group names. The LinkAttacher patch creates a fixed joint for the simulated grasp.
 
 ```bash
 sudo apt install git python3-colcon-common-extensions python3-rosdep python3-vcstool
@@ -46,6 +46,7 @@ cd ~/turtlebot3_pick_ws
 git clone https://github.com/ahmed88ii/turtlebot3-pick-and-place.git src/turtlebot3-pick-and-place
 vcs import src < src/turtlebot3-pick-and-place/simulation.repos
 git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
+git -C src/IFRA_LinkAttacher apply ../turtlebot3-pick-and-place/config/linkattacher-fixed-joint.patch
 rosdep update
 rosdep install --from-paths src --ignore-src --rosdistro humble --skip-keys warehouse_ros_mongo -y
 colcon build --symlink-install --packages-up-to pick_and_place

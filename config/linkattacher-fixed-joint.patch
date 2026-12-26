@@ -1,0 +1,30 @@
+diff --git a/ros2_LinkAttacher/src/gazebo_link_attacher.cpp b/ros2_LinkAttacher/src/gazebo_link_attacher.cpp
+index 24b86b8..8d2c837 100644
+--- a/ros2_LinkAttacher/src/gazebo_link_attacher.cpp
++++ b/ros2_LinkAttacher/src/gazebo_link_attacher.cpp
+@@ -175,19 +175,13 @@ void GazeboLinkAttacherPrivate::Attach(
+ 
+     // Create a fixed joint between the two links:
+     JointName = _req->model1_name + "_" + _req->link1_name + "_" + _req->model2_name + "_" + _req->link2_name + "_joint";
+-    gazebo::physics::JointPtr joint = model1->CreateJoint(JointName, "revolute", link1, link2);
+-    joint->Attach(link1, link2);
+-    joint->Load(link1, link2, ignition::math::Pose3d());
+-    joint->SetProvideFeedback(true);
+-    
+-    joint->SetAxis(0, ignition::math::Vector3d(1, 0, 0));
+-    joint->SetUpperLimit(0, 0);
+-    joint->SetLowerLimit(0, 0);
+-    joint->SetEffortLimit(0, 0);
+-    joint->SetDamping(1, 1.0);
+-
++    auto joint = model1->CreateJoint(JointName, "fixed", link1, link2);
++    if (!joint) {
++      _res->success = false;
++      _res->message = "Failed to create the fixed grasp joint.";
++      return;
++    }
+     joint->Init();
+-    model1->Update();
+ 
+     GV_jointSTR.model1 = _req->model1_name;
+     GV_jointSTR.model2 = _req->model2_name;
