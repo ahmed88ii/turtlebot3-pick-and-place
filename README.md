@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/cce16cb9-b804-4bc0-a987-925b54730484
 ## Repository contents
 
 - `pick_and_place/launch/simulation.launch.py` starts the custom Gazebo world and MoveIt.
-- `pick_and_place/worlds/three_tables.world` is the world from the original simulation workspace.
+- `pick_and_place/worlds/three_tables.world` uses the original table layout and cube, with the solver changes described below.
 - The Python package separates ROS setup, simulation interfaces, planning-scene updates, motion commands and the table sequence. The installed executable is still `pick_and_place`.
 - `pick_and_place_node_lab.py` is a separate lab variant with coordinates that need on-site measurement.
 - [Project report](docs/turtlebot3-manipulation-report.pdf).
@@ -46,7 +46,6 @@ cd ~/turtlebot3_pick_ws
 git clone https://github.com/ahmed88ii/turtlebot3-pick-and-place.git src/turtlebot3-pick-and-place
 vcs import src < src/turtlebot3-pick-and-place/simulation.repos
 git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
-git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-stationary-base.patch
 git -C src/IFRA_LinkAttacher apply ../turtlebot3-pick-and-place/config/linkattacher-fixed-joint.patch
 rosdep update
 rosdep install --from-paths src --ignore-src --rosdistro humble --skip-keys warehouse_ros_mongo -y
@@ -85,13 +84,25 @@ Once the arm and gripper controllers are active, the node waits for the remainin
 | `/ATTACHLINK`, `/DETACHLINK` | Simulated grasp and release |
 | `/gazebo/get_entity_state` | Robot world pose; fallback is used if unavailable |
 
+## Changes since the original demo
+
+The video and the August 2026 report show the original simulation. The runnable setup in this repository has the following changes:
+
+| Area | Current setup |
+| --- | --- |
+| Grasp attachment | The LinkAttacher patch creates a native Gazebo fixed joint from the gripper link to the cube. It replaces the original locked revolute joint. |
+| Physics solver | The Gazebo Classic ODE world uses a successive over-relaxation factor of `1.0` instead of `1.4`, and constraint force mixing of `0.0001` instead of `0.00001`. |
+| Base | The tabletop world asks the Gazebo plugin to anchor the base to the world at spawn. The arm and gripper are still actuated in Gazebo. |
+
+The packaged launch uses pinned ROBOTIS and IFRA source revisions. It applies the planning-group names from the original lab workspace, resolves the simulator assets, and starts Gazebo and MoveIt. The Python controller was split into modules to make the sequence and its ROS interfaces easier to follow.
+
 ## Reported results and limits
 
 The August 2026 case study, *Object Manipulation with TurtleBot3: A Case Study*, reports approximately ten major controller versions during development. Its final demonstrated simulation run completed the middle → right → left → middle sequence, comprising three picks and three placements, with no observed collision with the tables or placed box.
 
 Those versions were development iterations, not repeated trials of one fixed controller. The report does not establish a statistical success rate, measured execution-time benchmark, experimental comparison with CHOMP, or successful deployment of this final sequence on physical hardware. CHOMP, repeated quantitative trials, perception-based object localization and modelling the carried box as an attached collision object are proposed future work.
 
-The supplied lint tests are retained from the original package. They do not validate manipulation success. The reported simulation outcome is evidence from the case study, not a new reproduction performed for this publication.
+The [Gazebo simulation workflow](https://github.com/ahmed88ii/turtlebot3-pick-and-place/actions/workflows/simulation.yml) runs the complete three-table sequence on the current code. Its separate run results document the status of the current simulation.
 
 ## Attribution and licensing
 

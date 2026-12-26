@@ -32,7 +32,6 @@ jobs:
           apt-get install -y --no-install-recommends git python3-vcstool
           vcs import src < src/turtlebot3-pick-and-place/simulation.repos
           git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-ompl.patch
-          git -C src/turtlebot3_manipulation apply ../turtlebot3-pick-and-place/config/robotis-stationary-base.patch
           git -C src/IFRA_LinkAttacher apply ../turtlebot3-pick-and-place/config/linkattacher-fixed-joint.patch
           # Install the pinned Humble workspace's dependencies together.
           apt-get -o Acquire::Retries=3 install -y \
@@ -67,6 +66,10 @@ jobs:
               sleep 2
             done
           ' || { cat controllers.log; tail -100 simulation.log; exit 1; }
+          grep -F 'Anchored turtlebot3_manipulation_system to the world' simulation.log || {
+            tail -100 simulation.log
+            exit 1
+          }
           timeout 240 ros2 run pick_and_place pick_and_place 2>&1 | tee task.log || {
             grep -vE 'TF_NAN_INPUT|at line 237 in' simulation.log | tail -100
             exit 1
