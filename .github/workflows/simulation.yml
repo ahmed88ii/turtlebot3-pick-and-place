@@ -50,11 +50,12 @@ jobs:
           trap 'kill -INT "$simulation_pid" 2>/dev/null || true' EXIT
           timeout 160 bash -c '
             until ros2 control list_controllers 2>/dev/null | tee controllers.log |
-              awk "/^arm_controller[[:space:]].*[[:space:]]active/ {arm=1}
+              awk "{gsub(/\\033\\[[0-9;]*m/, \"\")}
+                   /^arm_controller[[:space:]].*[[:space:]]active/ {arm=1}
                    /^gripper_controller[[:space:]].*[[:space:]]active/ {gripper=1}
                    END {exit !(arm && gripper)}"; do
               sleep 2
             done
-          ' || { tail -100 simulation.log; exit 1; }
+          ' || { cat controllers.log; tail -100 simulation.log; exit 1; }
           timeout 240 ros2 run pick_and_place pick_and_place 2>&1 | tee task.log
           grep -F 'BOX RETURNED TO MIDDLE TABLE COMPLETE' task.log || { tail -100 simulation.log; exit 1; }
